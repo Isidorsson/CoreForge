@@ -37,6 +37,9 @@ TypeScript + Tailwind v4** frontend.
 - **Dynamic core profiles** — TrinityCore and AzerothCore differ on disk
   (config locations, log filenames); the app is driven by a per-core *profile*
   so the same UI works for both. Adding a third core is one registry entry.
+- **Play** — add your game client in Settings (its folder, `Wow.exe`, or a start
+  script) and launch it from the dashboard. On Linux an `.exe` runs through Wine, with
+  an optional prefix. The game keeps running when CoreForge closes.
 - **Command palette** — Ctrl+K (⌘K) to jump between pages or start, stop, and
   restart any part of the stack from the keyboard.
 
@@ -66,6 +69,7 @@ internal/
   config/                 read / edit (+auto-backup) / restore / search
   files/                  sandboxed browse / disk usage / cleanup / backup
   metrics/                read-only MySQL aggregates for the Metrics page
+  client/                 find and launch the game client (through Wine on Linux)
 frontend/                 React 19 + TS + Vite + Tailwind v4 SPA
   wailsjs/                generated Go bindings (imported as @wails/*)
   src/

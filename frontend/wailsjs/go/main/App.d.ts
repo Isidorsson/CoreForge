@@ -15,6 +15,8 @@ export function BackupFolder(arg1:string):Promise<string>;
 
 export function BrowseFiles(arg1:string):Promise<Array<files.Entry>>;
 
+export function BrowseForClient():Promise<string>;
+
 export function BrowseForDirectory(arg1:string):Promise<string>;
 
 export function ClearConsole(arg1:string):Promise<void>;
@@ -49,6 +51,8 @@ export function ListLogs():Promise<Array<logs.LogEntry>>;
 
 export function OpenInExplorer(arg1:string):Promise<void>;
 
+export function PlayClient():Promise<void>;
+
 export function ReadConfig(arg1:string):Promise<string>;
 
 export function ReadLog(arg1:string):Promise<Array<string>>;
@@ -64,6 +68,8 @@ export function SearchConfig(arg1:string,arg2:string,arg3:boolean):Promise<Array
 export function SendConsole(arg1:string,arg2:string):Promise<void>;
 
 export function SetActiveCore(arg1:string):Promise<void>;
+
+export function SetClient(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function SetDockerOverride(arg1:string,arg2:string,arg3:string):Promise<void>;
 

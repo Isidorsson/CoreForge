@@ -1,3 +1,24 @@
+export namespace client {
+	
+	export class Config {
+	    path: string;
+	    winePrefix?: string;
+	    args?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Config(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.winePrefix = source["winePrefix"];
+	        this.args = source["args"];
+	    }
+	}
+
+}
+
 export namespace config {
 	
 	export class Backup {
@@ -798,6 +819,7 @@ export namespace settings {
 	    logTailLines: number;
 	    confirmDestructive: boolean;
 	    metricsDb?: MetricsDBOverride;
+	    client?: client.Config;
 	
 	    static createFrom(source: any = {}) {
 	        return new Settings(source);
@@ -810,6 +832,7 @@ export namespace settings {
 	        this.logTailLines = source["logTailLines"];
 	        this.confirmDestructive = source["confirmDestructive"];
 	        this.metricsDb = this.convertValues(source["metricsDb"], MetricsDBOverride);
+	        this.client = this.convertValues(source["client"], client.Config);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

@@ -14,6 +14,10 @@ export function BrowseFiles(arg1) {
   return window['go']['main']['App']['BrowseFiles'](arg1);
 }
 
+export function BrowseForClient() {
+  return window['go']['main']['App']['BrowseForClient']();
+}
+
 export function BrowseForDirectory(arg1) {
   return window['go']['main']['App']['BrowseForDirectory'](arg1);
 }
@@ -82,6 +86,10 @@ export function OpenInExplorer(arg1) {
   return window['go']['main']['App']['OpenInExplorer'](arg1);
 }
 
+export function PlayClient() {
+  return window['go']['main']['App']['PlayClient']();
+}
+
 export function ReadConfig(arg1) {
   return window['go']['main']['App']['ReadConfig'](arg1);
 }
@@ -112,6 +120,10 @@ export function SendConsole(arg1, arg2) {
 
 export function SetActiveCore(arg1) {
   return window['go']['main']['App']['SetActiveCore'](arg1);
+}
+
+export function SetClient(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SetClient'](arg1, arg2, arg3);
 }
 
 export function SetDockerOverride(arg1, arg2, arg3) {

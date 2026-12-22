@@ -6,6 +6,7 @@ import { PageHeader, NotConfigured } from "@/shared/ui/Page"
 import type { process as proc } from "@wails/go/models"
 import { useBusy } from "./useBusy"
 import { DbNode, ProcNode, Connector } from "./ServiceNodes"
+import { PlayButton } from "./PlayButton"
 import { ConsoleSection } from "./ConsoleSection"
 
 export function DashboardPage() {
@@ -25,6 +26,7 @@ export function DashboardPage() {
         description="Operate and observe your server stack"
         actions={
           <>
+            <PlayButton configured={!!state?.settings.client} loading={busy.has("play")} run={run} />
             <Button size="sm" loading={busy.has("all-start")} onClick={() => run("all-start", StartAll, "Start all")}>
               <Play className="size-3.5" /> Start all
             </Button>

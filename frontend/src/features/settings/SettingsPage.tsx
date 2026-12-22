@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { PageHeader } from "@/shared/ui/Page"
 import { ActiveCoreCard } from "./ActiveCoreCard"
 import { InstallRow } from "./InstallRow"
+import { ClientCard } from "./ClientCard"
 import { DockerCard } from "./DockerCard"
 import { MetricsDBCard } from "./MetricsDBCard"
 import { OptionsCard } from "./OptionsCard"
@@ -36,6 +37,8 @@ export function SettingsPage() {
             })}
           </CardContent>
         </Card>
+
+        <ClientCard key={JSON.stringify(state.settings.client ?? null)} client={state.settings.client} />
 
         {activeCore && (
           <DockerCard

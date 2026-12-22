@@ -19,6 +19,7 @@ const backend = vi.hoisted(() => ({
       logTailLines: number
       confirmDestructive: boolean
       metricsDb?: Override
+      client?: { path: string; winePrefix?: string; args?: string }
     }
   },
 }))
@@ -42,6 +43,8 @@ vi.mock("@wails/go/main/App", () => ({
     backend.state.settings.installs[type].installDir = dir
   }),
   BrowseForDirectory: vi.fn(async () => ""),
+  BrowseForClient: vi.fn(async () => "/games/wow/Wow.exe"),
+  SetClient: vi.fn(async () => {}),
   SetDockerOverride: vi.fn(async () => {}),
   GetMetricsDBInfo: vi.fn(async () => ({ host: "", port: "", user: "", authDb: "", worldDb: "", charDb: "", source: "auto", hasPass: false })),
   TestMetricsConnection: vi.fn(async () => ({})),
@@ -110,6 +113,26 @@ describe("InstallRow", () => {
     const input = await screen.findByDisplayValue("C:\\tc")
     await userEvent.type(input, "x{Enter}")
     expect(await screen.findByDisplayValue("C:\\tc")).toBeInTheDocument()
+  })
+})
+
+describe("ClientCard", () => {
+  it("saves a browsed client with its options", async () => {
+    renderSettings()
+    const card = await screen.findByLabelText("Launch options")
+    await userEvent.type(card, " -windowed ")
+    await userEvent.type(screen.getByLabelText("Wine prefix"), "~/wow")
+    // Browse buttons: one per install row, then the client's.
+    await userEvent.click(screen.getAllByRole("button", { name: "Browse" })[1])
+    await userEvent.click(screen.getByRole("button", { name: "Save client" }))
+    expect(App.SetClient).toHaveBeenCalledWith("/games/wow/Wow.exe", "~/wow", "-windowed")
+  })
+
+  it("shows the saved client", async () => {
+    backend.state.settings.client = { path: "/games/Wow64.exe", args: "-vulkan" }
+    renderSettings()
+    expect(await screen.findByDisplayValue("/games/Wow64.exe")).toBeInTheDocument()
+    expect(screen.getByDisplayValue("-vulkan")).toBeInTheDocument()
   })
 })
 

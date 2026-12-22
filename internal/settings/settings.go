@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 
+	"CoreForge/internal/client"
 	"CoreForge/internal/profile"
 )
 
@@ -50,6 +51,7 @@ type Settings struct {
 	LogTailLines       int                              `json:"logTailLines"`
 	ConfirmDestructive bool                             `json:"confirmDestructive"`
 	MetricsDB          *MetricsDBOverride               `json:"metricsDb,omitempty"`
+	Client             *client.Config                   `json:"client,omitempty"`
 }
 
 // Defaults returns a fresh Settings with sensible defaults.

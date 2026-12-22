@@ -12,6 +12,7 @@ import {
   Square,
   RotateCw,
   Database,
+  Gamepad2,
   Shield,
   Globe,
   Repeat,
@@ -30,6 +31,7 @@ import {
   StopDB,
   RestartServer,
   SetActiveCore,
+  PlayClient,
 } from "@wails/go/main/App"
 import { useAppState, useStatus, runAction } from "@/shared/hooks/useAppData"
 import { cn } from "@/shared/lib/utils"
@@ -85,6 +87,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       { id: "all-start", label: "Start all", hint: "DB · Auth · World", group: "Stack", icon: Play, run: act(StartAll, "Start all") },
       { id: "all-stop", label: "Stop all", hint: "DB · Auth · World", group: "Stack", icon: Square, run: act(() => StopAll(false), "Stop all") },
     ]
+
+    if (state?.settings.client)
+      stack.push({ id: "play", label: "Play", hint: "Game client", group: "Stack", icon: Gamepad2, run: act(PlayClient, "Play") })
 
     const proc: Command[] = []
     if (status) {
