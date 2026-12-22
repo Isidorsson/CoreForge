@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build !windows && !linux
 
 package process
 
@@ -7,9 +7,10 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"syscall"
 )
 
-// pipeConsole runs a server on plain pipes. CoreForge targets Windows; this keeps
+// pipeConsole runs a server on plain pipes. CoreForge targets Windows and Linux; this keeps
 // the package building and testable on other platforms.
 type pipeConsole struct {
 	cmd *exec.Cmd
@@ -17,15 +18,16 @@ type pipeConsole struct {
 	out *os.File
 }
 
-func startConsole(exe, workDir string) (console, error) {
+func startConsole(exe, workDir string, env []string) (console, error) {
 	outR, outW, err := os.Pipe()
 	if err != nil {
 		return nil, fmt.Errorf("console output pipe: %w", err)
 	}
 	cmd := exec.Command(exe)
 	cmd.Dir = workDir
+	cmd.Env = append(os.Environ(), env...)
 	cmd.Stdout, cmd.Stderr = outW, outW
-	configureSysProcAttr(cmd)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	in, err := cmd.StdinPipe()
 	if err != nil {
 		_ = outR.Close()

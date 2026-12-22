@@ -146,14 +146,20 @@ func (a *App) SetActiveCore(core string) error {
 	return nil
 }
 
-// SetInstallDir records a core's install directory.
+// SetInstallDir records a core's install directory, found from the folder the user
+// picked (see profile.Locate).
 func (a *App) SetInstallDir(core, dir string) error {
 	ct := profile.CoreType(core)
-	if _, ok := profile.Builtin(ct); !ok {
+	base, ok := profile.Builtin(ct)
+	if !ok {
 		return fmt.Errorf("unknown core %q", core)
 	}
 	if ct == a.store.Get().ActiveCore && a.Process.AnyRunning() {
 		return fmt.Errorf("stop the running server before changing its install directory")
+	}
+	dir, err := base.Locate(dir)
+	if err != nil {
+		return err
 	}
 	if err := a.store.Update(func(s *settings.Settings) {
 		inst := s.Installs[ct]

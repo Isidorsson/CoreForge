@@ -4,7 +4,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"testing"
 	"time"
 
@@ -43,7 +42,7 @@ func TestRebindChangedRootReplacesManagedProcs(t *testing.T) {
 	if auth2 == auth || world2 == world {
 		t.Fatal("rebinding to a new install root kept the old processes")
 	}
-	if auth2.exePath != `C:\cores\ac\bin\authserver.exe` {
+	if auth2.exePath != filepath.Join(`C:\cores\ac`, "bin", "authserver.exe") {
 		t.Fatalf("auth exe = %q", auth2.exePath)
 	}
 }
@@ -88,7 +87,7 @@ func installFakeServers(t *testing.T) profile.ResolvedProfile {
 	return r
 }
 
-// startExternal launches a hung server outside the manager, as a .bat script would.
+// startExternal launches a hung server outside the manager, as a start script would.
 func startExternal(t *testing.T, exe string) int {
 	t.Helper()
 	cmd := exec.Command(exe)
@@ -106,7 +105,6 @@ func startExternal(t *testing.T, exe string) int {
 }
 
 func TestExternalStopReportsStoppingAndForceFinishesIt(t *testing.T) {
-	skipUnlessWindows(t)
 	r := installFakeServers(t)
 	m := NewManager(events.Nop{}, 10)
 	m.Rebind(r)
@@ -136,7 +134,6 @@ func TestExternalStopReportsStoppingAndForceFinishesIt(t *testing.T) {
 }
 
 func TestStartAllSkipsAServerAlreadyRunningExternally(t *testing.T) {
-	skipUnlessWindows(t)
 	t.Setenv(helperHangEnv, "1")
 	r := installFakeServers(t)
 	m := NewManager(events.Nop{}, 10)
@@ -150,13 +147,6 @@ func TestStartAllSkipsAServerAlreadyRunningExternally(t *testing.T) {
 	}
 	if s := world.Info().State; s != StateRunning {
 		t.Fatalf("world state = %s, want running", s)
-	}
-}
-
-func skipUnlessWindows(t *testing.T) {
-	t.Helper()
-	if runtime.GOOS != "windows" {
-		t.Skip("stop paths shell out to taskkill")
 	}
 }
 

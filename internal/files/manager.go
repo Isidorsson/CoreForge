@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"sync"
 	"time"
@@ -255,7 +256,7 @@ func (m *Manager) Delete(rel string) error {
 	return os.RemoveAll(target)
 }
 
-// OpenInExplorer opens a sandboxed path in Windows Explorer.
+// OpenInExplorer opens a sandboxed path in the system file manager.
 func (m *Manager) OpenInExplorer(rel string) error {
 	root, err := m.root()
 	if err != nil {
@@ -265,5 +266,17 @@ func (m *Manager) OpenInExplorer(rel string) error {
 	if err != nil {
 		return err
 	}
-	return exec.Command("explorer", target).Start()
+	opener := "xdg-open"
+	switch runtime.GOOS {
+	case "windows":
+		opener = "explorer"
+	case "darwin":
+		opener = "open"
+	}
+	cmd := exec.Command(opener, target)
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go func() { _ = cmd.Wait() }()
+	return nil
 }

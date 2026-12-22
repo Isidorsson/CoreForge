@@ -4,6 +4,7 @@ package process
 
 import (
 	"os/exec"
+	"strconv"
 	"syscall"
 )
 
@@ -20,3 +21,19 @@ func configureSysProcAttr(cmd *exec.Cmd) {
 		CreationFlags: createNewProcessGroup | createNoWindow,
 	}
 }
+
+// terminate ends a process tree by PID via the Windows taskkill utility.
+func terminate(pid int, force bool) error {
+	if pid <= 0 {
+		return nil
+	}
+	args := []string{"/PID", strconv.Itoa(pid), "/T"}
+	if force {
+		args = append(args, "/F")
+	}
+	cmd := exec.Command("taskkill", args...)
+	configureSysProcAttr(cmd)
+	return cmd.Run()
+}
+
+func isZombie(int) bool { return false }

@@ -2,10 +2,12 @@ package process
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io"
-	"os/exec"
-	"strconv"
+	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -25,6 +27,7 @@ type managedProc struct {
 	target  Target
 	exePath string
 	workDir string
+	env     []string // extra KEY=value variables
 	emit    events.Emitter
 	ring    *ringBuffer
 	batch   *lineBatcher
@@ -39,11 +42,12 @@ type managedProc struct {
 	done    chan struct{}
 }
 
-func newManagedProc(target Target, exePath, workDir string, emit events.Emitter, ringSize int, notify func()) *managedProc {
+func newManagedProc(target Target, exePath, workDir string, env []string, emit events.Emitter, ringSize int, notify func()) *managedProc {
 	p := &managedProc{
 		target:  target,
 		exePath: exePath,
 		workDir: workDir,
+		env:     env,
 		emit:    emit,
 		ring:    newRingBuffer(ringSize),
 		notify:  notify,
@@ -51,6 +55,13 @@ func newManagedProc(target Target, exePath, workDir string, emit events.Emitter,
 	}
 	p.batch = newLineBatcher(batchDelay, p.flushLines)
 	return p
+}
+
+// setEnv changes the extra variables used by the next Start.
+func (p *managedProc) setEnv(env []string) {
+	p.mu.Lock()
+	p.env = env
+	p.mu.Unlock()
 }
 
 func (p *managedProc) flushLines(lines []string) {
@@ -65,8 +76,12 @@ func (p *managedProc) Start() error {
 		p.mu.Unlock()
 		return fmt.Errorf("%s server is already running", p.target)
 	}
+	if err := checkServerFile(p.exePath); err != nil {
+		p.mu.Unlock()
+		return err
+	}
 	p.ring.clear()
-	con, err := startConsole(p.exePath, p.workDir)
+	con, err := startConsole(p.exePath, p.workDir, p.env)
 	if err != nil {
 		p.mu.Unlock()
 		return fmt.Errorf("failed to start %s: %w", p.target, err)
@@ -86,6 +101,22 @@ func (p *managedProc) Start() error {
 		p.notify()
 	}
 	return nil
+}
+
+// checkServerFile explains a missing server better than the system error would.
+func checkServerFile(exe string) error {
+	if _, err := os.Stat(exe); !errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if runtime.GOOS != "windows" {
+		name := filepath.Base(exe) + ".exe"
+		for _, dir := range []string{filepath.Dir(exe), filepath.Dir(filepath.Dir(exe))} {
+			if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
+				return fmt.Errorf("only the Windows server %s was found; build the core for this system and install it to %s", name, exe)
+			}
+		}
+	}
+	return fmt.Errorf("server not found: %s — check the install directory in Settings", exe)
 }
 
 func (p *managedProc) pump(out io.ReadCloser, drained chan<- struct{}) {
@@ -166,7 +197,7 @@ func (p *managedProc) Stop(force bool) error {
 
 // kill force-terminates the process tree and waits for reap to observe the exit.
 func (p *managedProc) kill(pid int, done chan struct{}) error {
-	_ = taskkill(pid, true)
+	_ = terminate(pid, true)
 	return p.await(done, killTimeout)
 }
 
@@ -218,23 +249,23 @@ func (p *managedProc) Backlog() []string { return p.ring.snapshot() }
 func (p *managedProc) ClearBacklog() { p.ring.clear() }
 
 // stopExternal terminates a server CoreForge did not spawn (an orphan from a
-// previous run, or one launched via the user's .bat scripts). We don't own its
-// stdin, so there is no clean "quit" path — escalate taskkill: polite (WM_CLOSE,
-// which a console worldserver can still trap and flush on) first, then forced.
+// previous run, or one launched via the user's own scripts). We don't own its
+// stdin, so there is no clean "quit" path — escalate: a polite request first (WM_CLOSE on
+// Windows, SIGTERM elsewhere, which the cores handle as a clean shutdown), then forced.
 // force=true skips straight to the forced kill.
 func stopExternal(pid int, force bool) error {
 	if pid <= 0 {
 		return nil
 	}
 	if !force {
-		_ = taskkill(pid, false)
+		_ = terminate(pid, false)
 		if waitGone(pid, graceTimeout) {
 			return nil
 		}
 	}
-	// taskkill /F returns before the process is fully gone; wait so a restart
+	// A forced kill returns before the process is fully gone; wait so a restart
 	// that follows does not see the old instance and refuse to start.
-	_ = taskkill(pid, true)
+	_ = terminate(pid, true)
 	if !waitGone(pid, killTimeout) {
 		return fmt.Errorf("process %d did not exit within %s", pid, killTimeout)
 	}
@@ -251,18 +282,4 @@ func waitGone(pid int, timeout time.Duration) bool {
 		time.Sleep(250 * time.Millisecond)
 	}
 	return !pidAlive(pid)
-}
-
-// taskkill terminates a process tree by PID via the Windows taskkill utility.
-func taskkill(pid int, force bool) error {
-	if pid <= 0 {
-		return nil
-	}
-	args := []string{"/PID", strconv.Itoa(pid), "/T"}
-	if force {
-		args = append(args, "/F")
-	}
-	cmd := exec.Command("taskkill", args...)
-	configureSysProcAttr(cmd)
-	return cmd.Run()
 }

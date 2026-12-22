@@ -18,7 +18,8 @@ TypeScript + Tailwind v4** frontend.
   and detection of servers started outside the app. A server launched from your
   own `.bat` scripts is shown as external: CoreForge will not double-start it,
   can stop it, and can **Adopt** it (relaunch under CoreForge to get its console).
-- **Live console** — servers run in a Windows pseudo console (ConPTY), so
+- **Live console** — servers run in a pseudo terminal (ConPTY on
+  Windows, a pty on Linux), so
   `worldserver` commands and their replies work like a real terminal. Output is
   color-highlighted, sent commands are echoed, and ↑/↓ recall history.
 - **Log management** — list every log the active core defines, live-tail, clear
@@ -88,8 +89,10 @@ Wails runtime events rather than polling. `internal/` packages depend only on an
 - [Wails CLI](https://wails.io/) matching the module version:
   `go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0`
 - [Node](https://nodejs.org/) 20.19+ and [pnpm](https://pnpm.io/)
-- A WebView2 runtime (preinstalled on Windows 11)
-- [Docker Desktop](https://www.docker.com/) — for the MariaDB database controls
+- Windows: a WebView2 runtime (preinstalled on Windows 11)
+- Linux: GTK 3 and WebKitGTK 4.1 (Arch: `gtk3 webkit2gtk-4.1`)
+- [Docker](https://www.docker.com/) for the MariaDB database controls, or rootless
+  Podman with a compose provider on Linux
 
 ## Development
 
@@ -100,6 +103,28 @@ cd frontend && pnpm install && cd ..
 # run with hot reload (Go + frontend)
 wails dev
 ```
+
+## Linux
+
+On Linux, build with the WebKitGTK 4.1 tag: `wails build -tags webkit2_41`
+(the same tag works for `wails dev`).
+
+Set the install directory to the server folder, or to the folder that holds it.
+CoreForge then finds:
+
+- **Servers** in `bin/`, or in the folder itself. Windows `.exe` files are ignored,
+  so one folder can serve both systems.
+- **Config files** where Windows has them, or in `etc/`.
+- **Windows paths in `worldserver.conf`** (`SourceDirectory`, `MySQLExecutable`).
+  The file is not changed; the servers get `TC_`/`AC_` environment variables
+  instead. `F:/wow/Source` is looked up under each parent of the install folder, and
+  `docker/mysql` is used as the MySQL client if it exists. Variables you set win.
+- **`docker-compose.linux.yml`** next to the compose file, which is merged on top of
+  it. Its `container_name` is used unless Settings overrides it. `TC_SQL_DIR` is set
+  to the source folder's `sql` directory.
+
+Docker is used if you can reach its daemon, otherwise Podman. Set
+`COREFORGE_CONTAINER_ENGINE` to `docker` or `podman` to choose.
 
 ## Testing
 

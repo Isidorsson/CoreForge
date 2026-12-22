@@ -10,7 +10,8 @@ import (
 
 // console is a running server attached to a terminal CoreForge controls. On
 // Windows that is a pseudo console (ConPTY): TrinityCore reads commands with
-// ReadConsoleW and prints replies with WriteConsoleW, which both fail on pipes.
+// ReadConsoleW and prints replies with WriteConsoleW, which both fail on pipes. On
+// Linux it is a pty: the cores read commands with readline, which needs a terminal.
 type console interface {
 	// Output streams the terminal's output. The reader owns it and closes it once
 	// drained; it reaches EOF only after Close.

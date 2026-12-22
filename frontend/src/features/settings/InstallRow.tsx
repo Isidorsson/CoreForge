@@ -6,6 +6,8 @@ import { Button, Input, Label } from "@/shared/ui/primitives"
 import { toast } from "@/shared/ui/toast"
 import type { main } from "@wails/go/models"
 
+const installPlaceholder = navigator.userAgent.includes("Windows") ? "C:\\path\\to\\install" : "/path/to/install"
+
 /** Keyed by installDir in the parent, so the draft resets when the saved dir changes. */
 export function InstallRow({ core, installDir }: { core: main.CoreOption; installDir: string }) {
   const [value, setValue] = useState(installDir)
@@ -13,7 +15,12 @@ export function InstallRow({ core, installDir }: { core: main.CoreOption; instal
   const save = (dir: string) => {
     if (dir === installDir) return
     runAction(() => SetInstallDir(core.type, dir), "Set install directory")
-      .then(() => toast({ variant: "success", title: `${core.displayName} install dir updated` }))
+      .then(() => {
+        // The backend may pick a folder inside the chosen one. When that is the
+        // saved folder already, nothing remounts, so drop the draft here.
+        setValue(installDir)
+        toast({ variant: "success", title: `${core.displayName} install dir updated` })
+      })
       .catch(() => setValue(installDir))
   }
 
@@ -36,7 +43,7 @@ export function InstallRow({ core, installDir }: { core: main.CoreOption; instal
           onChange={(e) => setValue(e.target.value)}
           onBlur={() => save(value.trim())}
           onKeyDown={(e) => e.key === "Enter" && save(value.trim())}
-          placeholder="C:\\path\\to\\install"
+          placeholder={installPlaceholder}
           className="font-mono"
         />
         <Button variant="outline" onClick={browse}>

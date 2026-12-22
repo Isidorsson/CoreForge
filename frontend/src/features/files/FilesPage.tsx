@@ -290,9 +290,9 @@ export function FilesPage() {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => runAction(() => OpenInExplorer(rel), "Open in Explorer").catch(() => {})}
+            onClick={() => runAction(() => OpenInExplorer(rel), "Open folder").catch(() => {})}
           >
-            <FolderOpen className="size-3.5" /> Open in Explorer
+            <FolderOpen className="size-3.5" /> Open folder
           </Button>
         }
       />

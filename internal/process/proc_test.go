@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"syscall"
 	"testing"
 	"time"
 
@@ -19,7 +20,7 @@ const (
 
 // TestMain doubles as a fake server binary: with helperLinesEnv set, the test
 // executable prints that many lines and exits non-zero, like a crashing worldserver;
-// with helperHangEnv set, it ignores input and Ctrl+C and never exits, like a stuck
+// with helperHangEnv set, it ignores input, Ctrl+C and SIGTERM and never exits, like a stuck
 // one; with helperCLIEnv set, it runs a console command loop (see runCLIHelper).
 func TestMain(m *testing.M) {
 	if os.Getenv(helperCLIEnv) != "" {
@@ -28,7 +29,7 @@ func TestMain(m *testing.M) {
 	if os.Getenv(helperHangEnv) != "" {
 		// Subscribing without reading swallows Ctrl+C; signal.Ignore would not on
 		// Windows, where Go's default handler exits the process.
-		signal.Notify(make(chan os.Signal, 1), os.Interrupt)
+		signal.Notify(make(chan os.Signal, 1), os.Interrupt, syscall.SIGTERM)
 		fmt.Println("hung")
 		time.Sleep(time.Hour)
 		os.Exit(0)
@@ -49,7 +50,7 @@ func TestCrashKeepsEveryOutputLine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := newManagedProc(TargetWorld, exe, t.TempDir(), events.Nop{}, lines, nil)
+	p := newManagedProc(TargetWorld, exe, t.TempDir(), nil, events.Nop{}, lines, nil)
 
 	if err := p.Start(); err != nil {
 		t.Fatal(err)
@@ -76,13 +77,12 @@ func TestCrashKeepsEveryOutputLine(t *testing.T) {
 }
 
 func TestForceKillsAProcessStuckInGracefulStop(t *testing.T) {
-	skipUnlessWindows(t)
 	t.Setenv(helperHangEnv, "1")
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := newManagedProc(TargetWorld, exe, t.TempDir(), events.Nop{}, 10, nil)
+	p := newManagedProc(TargetWorld, exe, t.TempDir(), nil, events.Nop{}, 10, nil)
 	if err := p.Start(); err != nil {
 		t.Fatal(err)
 	}

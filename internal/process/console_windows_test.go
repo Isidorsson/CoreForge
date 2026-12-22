@@ -56,7 +56,7 @@ func startCLIHelper(t *testing.T) *managedProc {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := newManagedProc(TargetWorld, exe, t.TempDir(), events.Nop{}, 100, nil)
+	p := newManagedProc(TargetWorld, exe, t.TempDir(), nil, events.Nop{}, 100, nil)
 	if err := p.Start(); err != nil {
 		t.Fatal(err)
 	}

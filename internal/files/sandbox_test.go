@@ -1,6 +1,9 @@
 package files
 
-import "testing"
+import (
+	"runtime"
+	"testing"
+)
 
 func TestSafeJoinAllowsInside(t *testing.T) {
 	root := t.TempDir()
@@ -15,7 +18,11 @@ func TestSafeJoinRejectsEscape(t *testing.T) {
 	root := t.TempDir()
 	// Windows-oriented escapes (the app targets Windows): parent traversal,
 	// absolute drive paths, and volume-relative paths must all be rejected.
-	for _, rel := range []string{"..", "../outside", `..\..\x`, `C:\Windows\System32`, "C:evil"} {
+	escapes := []string{"..", "../outside", "a/../../x", "/etc/passwd"}
+	if runtime.GOOS == "windows" { // plain file names elsewhere
+		escapes = []string{"..", "../outside", `..\..\x`, `C:\Windows\System32`, "C:evil"}
+	}
+	for _, rel := range escapes {
 		if _, err := SafeJoin(root, rel); err == nil {
 			t.Errorf("SafeJoin(%q) expected ErrEscape, got nil", rel)
 		}

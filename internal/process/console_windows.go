@@ -38,8 +38,9 @@ type conPTY struct {
 	close   sync.Once
 }
 
-// startConsole launches exe in workDir attached to a new pseudo console.
-func startConsole(exe, workDir string) (console, error) {
+// startConsole launches exe in workDir attached to a new pseudo console. Extra
+// variables are only derived for other platforms, so env is always empty here.
+func startConsole(exe, workDir string, _ []string) (console, error) {
 	var inR, inW, outR, outW windows.Handle
 	if err := windows.CreatePipe(&inR, &inW, nil, 0); err != nil {
 		return nil, fmt.Errorf("console input pipe: %w", err)

@@ -80,17 +80,18 @@ func (m *Manager) Rebind(r profile.ResolvedProfile) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.resolved = r
-	m.auth = m.reuseOrNew(m.auth, TargetAuth, r.AuthServerPath(), r.Root)
-	m.world = m.reuseOrNew(m.world, TargetWorld, r.WorldServerPath(), r.Root)
-	m.db.Rebind(r.DockerComposePath(), r.DockerContainer, r.DockerService)
+	m.auth = m.reuseOrNew(m.auth, TargetAuth, r.AuthServerPath(), r.Root, r.ServerEnv())
+	m.world = m.reuseOrNew(m.world, TargetWorld, r.WorldServerPath(), r.Root, r.ServerEnv())
+	m.db.Rebind(r.ComposeFiles(), r.ComposeEnv(), r.DockerContainer, r.DockerService)
 }
 
 // reuseOrNew keeps p when it already targets exe/workDir. Caller holds the lock.
-func (m *Manager) reuseOrNew(p *managedProc, t Target, exe, workDir string) *managedProc {
+func (m *Manager) reuseOrNew(p *managedProc, t Target, exe, workDir string, env []string) *managedProc {
 	if p != nil && p.exePath == exe && p.workDir == workDir {
+		p.setEnv(env)
 		return p
 	}
-	return newManagedProc(t, exe, workDir, m.emit, m.tailLines, m.triggerPoll)
+	return newManagedProc(t, exe, workDir, env, m.emit, m.tailLines, m.triggerPoll)
 }
 
 // AnyRunning reports whether a server is running/transitioning — used to block a
@@ -219,8 +220,12 @@ func (m *Manager) StartAll() error {
 	}
 	if m.db.ComposeConfigured() {
 		ctx := m.ctx()
-		if err := m.db.Up(ctx); err != nil {
-			return err
+		// Leave a running database alone: compose may recreate the container when
+		// its settings changed, cutting off a server that is using it.
+		if s := m.db.State(ctx); s != DBReady && s != DBStarting {
+			if err := m.db.Up(ctx); err != nil {
+				return err
+			}
 		}
 		if err := m.db.WaitReady(ctx, dbReadyTimeout); err != nil {
 			return err

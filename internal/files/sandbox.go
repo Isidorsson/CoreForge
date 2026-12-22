@@ -2,9 +2,9 @@ package files
 
 import (
 	"errors"
-	"os"
 	"path/filepath"
-	"strings"
+
+	"CoreForge/internal/profile"
 )
 
 // ErrEscape is returned when a requested path would leave the install directory.
@@ -37,10 +37,7 @@ func SafeJoin(root, rel string) (string, error) {
 	return abs, nil
 }
 
-// isWithin reports whether abs is root or lives beneath it (case-insensitive, Windows-safe).
+// isWithin reports whether abs is root or lives beneath it (case-insensitive on Windows).
 func isWithin(root, abs string) bool {
-	if strings.EqualFold(abs, root) {
-		return true
-	}
-	return strings.HasPrefix(strings.ToLower(abs), strings.ToLower(root)+string(os.PathSeparator))
+	return profile.ResolvedProfile{Root: root}.Within(abs)
 }
