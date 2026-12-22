@@ -145,7 +145,7 @@ wails build -nsis -webview2 embed # installer + bundled WebView2 runtime
 
 1. Open **Settings**.
 2. Pick the active core (TrinityCore or AzerothCore).
-3. Set its **install directory** (e.g. `F:\...\MyServer\TrinityCore`).
+3. Set its **install directory** (e.g. `C:\servers\TrinityCore` or `/srv/trinitycore`).
 4. (Optional) set Docker compose/container overrides — AzerothCore typically
    shares TrinityCore's `tc-mariadb` container.
 5. Head to the **Dashboard** and start your stack.
