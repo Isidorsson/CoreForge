@@ -145,6 +145,27 @@ wails build                       # produces build/bin/CoreForge.exe
 wails build -nsis -webview2 embed # installer + bundled WebView2 runtime
 ```
 
+### Build and install on Linux
+
+From the repository root:
+
+```bash
+wails build -tags webkit2_41      # produces build/bin/CoreForge
+install -Dm755 build/bin/CoreForge ~/.local/bin/coreforge
+```
+
+Use `~/go/bin/wails` if `wails` is not on your `PATH`. To update, run the same two
+commands. It is safe to do so while CoreForge is open, but the open window stays on the
+old version until you restart it.
+
+**Closing CoreForge stops the auth and world servers it started**, cleanly, with players
+saved. Restart it when that is fine for anyone online, then start the servers again from
+the Dashboard. Servers started outside CoreForge and the database keep running.
+
+The build regenerates `frontend/wailsjs` and can mark those files executable. If `git status`
+lists them with no content change, reset them:
+`chmod 644 frontend/wailsjs/go/main/App.* frontend/wailsjs/go/models.ts`
+
 ## First run
 
 1. Open **Settings**.
