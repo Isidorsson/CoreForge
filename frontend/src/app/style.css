@@ -3,6 +3,17 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * Layout responds to the main area (the `main` container in Shell), not the window,
+ * because the nav rail takes a varying share of the width.
+ * `stack-row`: service cards as full-width rows, between narrow columns and the pipeline.
+ */
+@custom-variant stack-row {
+  @container main (width >= 32rem) and (width < 60rem) {
+    @slot;
+  }
+}
+
+/*
  * CoreForge theme — "Monochrome ops" (xAI / Grok-style).
  * Pure-neutral charcoal canvas (chroma 0) with crisp white ink. WHITE is the primary
  * action color; color appears only as small, heavily-desaturated semantic status

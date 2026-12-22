@@ -20,14 +20,14 @@ const dotClasses: Record<Tone, string> = {
 
 /** Color-blind-safe status: dot + label + color, never color alone. */
 export function StatusDot({ tone, className }: { tone: Tone; className?: string }) {
-  return <span className={cn("size-1.5 rounded-full", dotClasses[tone], className)} />
+  return <span className={cn("size-1.5 shrink-0 rounded-full", dotClasses[tone], className)} />
 }
 
 export function StatusPill({ tone, label, className }: { tone: Tone; label: string; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide ring-1 ring-inset",
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide ring-1 ring-inset",
         toneClasses[tone],
         className,
       )}

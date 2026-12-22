@@ -3,13 +3,13 @@ import { Button, Skeleton } from "@/shared/ui/primitives"
 
 export function LoadingState() {
   return (
-    <div className="flex flex-col gap-4 p-5">
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-2.5 @xl/main:grid-cols-3 @5xl/main:grid-cols-4">
         {Array.from({ length: 7 }).map((_, i) => (
           <Skeleton key={i} className="h-16" />
         ))}
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @3xl/main:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-64" />
         ))}

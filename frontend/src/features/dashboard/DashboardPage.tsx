@@ -2,7 +2,7 @@ import { Shield, Globe, Play, Square, Terminal } from "lucide-react"
 import { StartAll, StopAll } from "@wails/go/main/App"
 import { useAppState, useStatus } from "@/shared/hooks/useAppData"
 import { Button } from "@/shared/ui/primitives"
-import { PageHeader, NotConfigured } from "@/shared/ui/Page"
+import { PageBody, PageHeader, NotConfigured } from "@/shared/ui/Page"
 import type { process as proc } from "@wails/go/models"
 import { useBusy } from "./useBusy"
 import { DbNode, ProcNode, Connector } from "./ServiceNodes"
@@ -20,7 +20,7 @@ export function DashboardPage() {
   const world = status?.world ?? ({ state: "stopped", pid: 0, startedAt: 0, target: "world", external: false } as proc.ProcInfo)
 
   return (
-    <div className="flex h-full flex-col gap-4 p-5">
+    <PageBody>
       <PageHeader
         title="Dashboard"
         description="Operate and observe your server stack"
@@ -47,7 +47,7 @@ export function DashboardPage() {
           <Terminal className="size-3.5 text-muted-foreground" />
           <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Server stack</span>
         </div>
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-stretch">
+        <div className="flex flex-col gap-2 @[60rem]/main:flex-row">
           <DbNode state={status?.db ?? "unknown"} busy={busy} run={run} />
           <Connector />
           <ProcNode title="Auth Server" icon={Shield} target="auth" info={auth} busy={busy} run={run} />
@@ -57,6 +57,6 @@ export function DashboardPage() {
       </section>
 
       <ConsoleSection status={status} />
-    </div>
+    </PageBody>
   )
 }

@@ -18,7 +18,7 @@ export function ActiveCoreCard({ cores, active }: { cores: main.CoreOption[]; ac
         <CardTitle>Active core</CardTitle>
         <CardDescription>The emulator CoreForge manages and shows status for.</CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <CardContent className="grid grid-cols-1 gap-3 @lg/main:grid-cols-2">
         {cores.map((core) => {
           const selected = core.type === active
           return (

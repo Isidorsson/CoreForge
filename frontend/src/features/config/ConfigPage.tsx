@@ -12,7 +12,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAppState, qk } from "@/shared/hooks/useAppData"
 import { Button, Card, Badge, Input, Textarea, Spinner } from "@/shared/ui/primitives"
 import { Modal, ConfirmDialog } from "@/shared/ui/dialog"
-import { PageHeader, NotConfigured, EmptyState } from "@/shared/ui/Page"
+import { PageBody, PageHeader, NotConfigured, EmptyState } from "@/shared/ui/Page"
 import { toast } from "@/shared/ui/toast"
 import { formatBytes, formatRelative, errorMessage } from "@/shared/lib/format"
 import { cn } from "@/shared/lib/utils"
@@ -232,7 +232,7 @@ function ConfigEditorBody({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-medium">{file.name}</span>
           {kindBadge(file.kind)}
@@ -314,17 +314,17 @@ export function ConfigPage() {
   if (state && !state.configured) return <NotConfigured />
 
   return (
-    <div className="flex h-full flex-col gap-4 p-5">
+    <PageBody>
       <PageHeader title="Config" description="Edit server configuration with automatic backups" />
-      <div className="flex min-h-0 flex-1 gap-4">
-        <Card className="w-64 shrink-0 overflow-auto p-2">
+      <div className="flex flex-1 flex-col gap-3 @3xl/main:min-h-80 @3xl/main:flex-row @3xl/main:gap-4">
+        <Card className="max-h-40 shrink-0 overflow-auto p-2 @3xl/main:max-h-none @3xl/main:w-64">
           {files && files.length > 0 ? (
             <ConfigList files={files} selectedId={selected?.id ?? null} onSelect={select} />
           ) : (
             <EmptyState icon={FileCog} title="No config files" />
           )}
         </Card>
-        <Card className="flex min-h-0 flex-1 flex-col p-4">
+        <Card className="flex min-h-80 min-w-0 flex-1 flex-col p-3 @2xl/main:p-4">
           {selected ? (
             <ConfigEditor key={selected.id} file={selected} onDirtyChange={setDirty} />
           ) : (
@@ -344,6 +344,6 @@ export function ConfigPage() {
         onConfirm={() => pendingSwitch && open(pendingSwitch)}
         onClose={() => setPendingSwitch(null)}
       />
-    </div>
+    </PageBody>
   )
 }

@@ -21,7 +21,7 @@ import {
   Spinner,
 } from "@/shared/ui/primitives"
 import { ConfirmDialog } from "@/shared/ui/dialog"
-import { PageHeader, NotConfigured, EmptyState } from "@/shared/ui/Page"
+import { PageBody, PageHeader, NotConfigured, EmptyState } from "@/shared/ui/Page"
 import { toast } from "@/shared/ui/toast"
 import { formatBytes, formatRelative, errorMessage } from "@/shared/lib/format"
 import { cn } from "@/shared/lib/utils"
@@ -59,7 +59,7 @@ function DiskUsageCard() {
 
   return (
     <Card>
-      <CardHeader className="flex-row items-start justify-between">
+      <CardHeader className="flex-row flex-wrap items-start justify-between gap-2">
         <div>
           <CardTitle>Disk usage</CardTitle>
           <CardDescription>
@@ -121,7 +121,7 @@ function CrashesCard() {
 
   return (
     <Card>
-      <CardHeader className="flex-row items-start justify-between">
+      <CardHeader className="flex-row flex-wrap items-start justify-between gap-2">
         <div>
           <CardTitle>Crashes</CardTitle>
           <CardDescription>
@@ -132,7 +132,7 @@ function CrashesCard() {
               : "Inspect and clear crash dumps"}
           </CardDescription>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="secondary" loading={previewMut.isPending} onClick={() => previewMut.mutate()}>
             Preview cleanup
           </Button>
@@ -174,10 +174,10 @@ function FileRow({ entry, onDescend, onBackup, onDelete }: {
       >
         {entry.name}
       </button>
-      <span className="w-20 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+      <span className="hidden w-20 shrink-0 text-right text-xs @md/main:block tabular-nums text-muted-foreground">
         {entry.isDir ? "—" : formatBytes(entry.size)}
       </span>
-      <span className="w-24 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{formatRelative(entry.modified)}</span>
+      <span className="hidden w-24 shrink-0 text-right text-xs @lg/main:block tabular-nums text-muted-foreground">{formatRelative(entry.modified)}</span>
       <div className="flex w-[64px] shrink-0 items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
         {entry.isDir && (
           <Button size="icon" variant="ghost" className="size-7" title="Back up folder" onClick={() => onBackup(entry)}>
@@ -221,7 +221,7 @@ function FileBrowser({ rel, onNavigate }: { rel: string; onNavigate: (rel: strin
   }
 
   return (
-    <Card className="flex min-h-0 flex-1 flex-col">
+    <Card className="flex min-h-72 flex-1 flex-col">
       <CardHeader className="flex-row items-center justify-between gap-3">
         <Breadcrumb rel={rel} onNavigate={onNavigate} />
         {browse.isFetching && <Spinner className="size-3.5" />}
@@ -230,8 +230,8 @@ function FileBrowser({ rel, onNavigate }: { rel: string; onNavigate: (rel: strin
         <div className="flex items-center gap-3 border-y border-border px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           <span className="size-4 shrink-0" />
           <span className="flex-1">Name</span>
-          <span className="w-20 shrink-0 text-right">Size</span>
-          <span className="w-24 shrink-0 text-right">Modified</span>
+          <span className="hidden w-20 shrink-0 text-right @md/main:block">Size</span>
+          <span className="hidden w-24 shrink-0 text-right @lg/main:block">Modified</span>
           <span className="w-[64px] shrink-0" />
         </div>
         <div className="min-h-0 flex-1 overflow-auto p-1.5">
@@ -282,7 +282,7 @@ export function FilesPage() {
   if (state && !state.configured) return <NotConfigured />
 
   return (
-    <div className="flex h-full flex-col gap-4 p-5">
+    <PageBody>
       <PageHeader
         title="Files"
         description="Browse, back up and clean your install directory"
@@ -296,11 +296,11 @@ export function FilesPage() {
           </Button>
         }
       />
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @4xl/main:grid-cols-2">
         <DiskUsageCard />
         <CrashesCard />
       </div>
       <FileBrowser rel={rel} onNavigate={setRel} />
-    </div>
+    </PageBody>
   )
 }

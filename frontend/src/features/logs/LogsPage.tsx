@@ -13,7 +13,7 @@ import { useAppState, runAction, qk } from "@/shared/hooks/useAppData"
 import { useWailsEvent } from "@/shared/hooks/useWailsEvent"
 import { Button, Badge, Spinner } from "@/shared/ui/primitives"
 import { ConfirmDialog } from "@/shared/ui/dialog"
-import { PageHeader, NotConfigured, EmptyState } from "@/shared/ui/Page"
+import { PageBody, PageHeader, NotConfigured, EmptyState } from "@/shared/ui/Page"
 import { toast } from "@/shared/ui/toast"
 import { formatBytes, formatRelative, errorMessage } from "@/shared/lib/format"
 import { highlightLine } from "@/shared/lib/consoleHighlight"
@@ -118,7 +118,7 @@ export function LogsPage() {
   }
 
   return (
-    <div className="flex h-full flex-col gap-4 p-5">
+    <PageBody>
       <PageHeader
         title="Logs"
         description="View, tail, clear and archive server logs"
@@ -136,8 +136,8 @@ export function LogsPage() {
       ) : list.length === 0 ? (
         <EmptyState icon={ScrollText} title="No logs found" hint="The active core has no known log files yet." />
       ) : (
-        <div className="flex min-h-0 flex-1 gap-4">
-          <div className="flex w-64 shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card/40">
+        <div className="flex flex-1 flex-col gap-3 @3xl/main:min-h-64 @3xl/main:flex-row @3xl/main:gap-4">
+          <div className="flex max-h-40 shrink-0 flex-col @3xl/main:max-h-none @3xl/main:w-64 overflow-hidden rounded-lg border border-border bg-card/40">
             <div className="flex items-center justify-between border-b border-border px-3 py-2">
               <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Log files</span>
               <span className="text-[11px] tabular-nums text-muted-foreground">{list.length}</span>
@@ -155,12 +155,12 @@ export function LogsPage() {
           </div>
 
           {!selected ? (
-            <div className="flex min-h-0 flex-1 items-center justify-center rounded-lg border border-border bg-console">
-              <EmptyState icon={FileText} title="Select a log" hint="Pick a log on the left to view and tail it." />
+            <div className="flex min-h-64 min-w-0 flex-1 items-center justify-center rounded-lg border border-border bg-console">
+              <EmptyState icon={FileText} title="Select a log" hint="Pick a log from the list to view and tail it." />
             </div>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-console">
-              <header className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+            <div className="flex h-0 min-h-64 min-w-0 flex-1 flex-col overflow-hidden rounded-lg @3xl/main:h-auto border border-border bg-console">
+              <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
                 <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
                   <FileText className="size-4 shrink-0 text-muted-foreground" />
                   <span className="truncate">{selected.displayName}</span>
@@ -211,7 +211,7 @@ export function LogsPage() {
         onConfirm={clearSelected}
         onClose={() => setConfirmClear(false)}
       />
-    </div>
+    </PageBody>
   )
 }
 

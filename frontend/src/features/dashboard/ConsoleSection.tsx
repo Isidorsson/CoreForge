@@ -21,7 +21,7 @@ export function ConsoleSection({ status }: { status?: proc.Status }) {
   const [history, setHistory] = useState<string[]>([])
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-console">
+    <div className="flex min-h-64 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-console">
       <ConsoleView
         key={tab}
         target={tab}
@@ -74,7 +74,7 @@ function ConsoleView({
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-border px-2 py-1.5">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-2 py-1.5">
         {tabs}
         <div className="flex items-center gap-1">
           <Button size="sm" variant="ghost" title="Copy console output" disabled={!lines.length} onClick={copy}>

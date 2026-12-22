@@ -4,7 +4,7 @@ import { BarChart3, RefreshCw, Database, Coins, Clock, Trophy } from "lucide-rea
 import { GetMetricsDBInfo } from "@wails/go/main/App"
 import { useAppState, useMetrics } from "@/shared/hooks/useAppData"
 import { Button } from "@/shared/ui/primitives"
-import { PageHeader, NotConfigured, EmptyState } from "@/shared/ui/Page"
+import { PageBody, PageHeader, NotConfigured, EmptyState } from "@/shared/ui/Page"
 import { formatGold, formatPlaytime, formatRelative, errorMessage } from "@/shared/lib/format"
 import type { metrics } from "@wails/go/models"
 import { ChartCard, CategoryBars, GroupedBars, Histogram, SplitDonut, Trend } from "./charts"
@@ -31,7 +31,7 @@ export function MetricsPage() {
       }
       actions={
         <>
-          {data && <span className="hidden text-[11px] text-muted-foreground sm:block">as of {formatRelative(data.generatedAt)}</span>}
+          {data && <span className="hidden text-[11px] text-muted-foreground @xl/main:block">as of {formatRelative(data.generatedAt)}</span>}
           <Button size="sm" variant="secondary" loading={isFetching} onClick={() => refetch()}>
             <RefreshCw className="size-3.5" /> Refresh
           </Button>
@@ -42,29 +42,29 @@ export function MetricsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-full flex-col gap-4 p-5">
+      <PageBody>
         {header}
         <LoadingState />
-      </div>
+      </PageBody>
     )
   }
 
   if (error || !data) {
     return (
-      <div className="flex h-full flex-col gap-4 p-5">
+      <PageBody>
         {header}
         <ConnectionError message={error ? errorMessage(error) : "No metrics returned."} onRetry={() => refetch()} />
-      </div>
+      </PageBody>
     )
   }
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-auto p-5">
+    <PageBody>
       {header}
       <FilterBar value={filter} onChange={setFilter} />
       <KpiGrid o={data.overview} />
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @3xl/main:grid-cols-2">
         <ChartCard title="Class distribution" hint={active ? "filtered" : "living characters"}>
           <CategoryBars data={data.classes} />
         </ChartCard>
@@ -77,11 +77,11 @@ export function MetricsPage() {
         <GroupedBars data={data.classFaction} height={280} />
       </ChartCard>
 
-      <div className="grid gap-3 lg:grid-cols-3">
-        <ChartCard title="Level distribution" hint="by bracket" className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-3 @3xl/main:grid-cols-3">
+        <ChartCard title="Level distribution" hint="by bracket" className="@3xl/main:col-span-2">
           <Histogram data={data.levels} />
         </ChartCard>
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <ChartCard title="Faction">
             <SplitDonut data={data.factions} height={150} />
           </ChartCard>
@@ -91,7 +91,7 @@ export function MetricsPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @3xl/main:grid-cols-2">
         <ChartCard title="Wealth distribution" hint="characters per gold band">
           <Histogram data={data.wealth} />
         </ChartCard>
@@ -100,7 +100,7 @@ export function MetricsPage() {
         </ChartCard>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @3xl/main:grid-cols-2">
         <ChartCard title="New accounts" hint="last 30 days">
           {data.signups.length ? <Trend data={data.signups} /> : <EmptyState icon={BarChart3} title="No recent signups" />}
         </ChartCard>
@@ -120,7 +120,7 @@ export function MetricsPage() {
         </ChartCard>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 @3xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         <CharBoard title="Richest" icon={Coins} rows={data.economy.richest} render={(r) => formatGold(r.value)} />
         <CharBoard title="Most played" icon={Clock} rows={data.topPlaytime} render={(r) => formatPlaytime(r.value)} />
         <CharBoard title="Highest level" icon={Trophy} rows={data.topLevel} render={(r) => `lvl ${r.level}`} />
@@ -130,6 +130,6 @@ export function MetricsPage() {
       <div className="flex items-center justify-center gap-1.5 pb-1 text-[11px] text-muted-foreground">
         <Database className="size-3" /> read-only · {data.overview.characters.toLocaleString()} characters {scope}
       </div>
-    </div>
+    </PageBody>
   )
 }

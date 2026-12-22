@@ -68,7 +68,7 @@ export function MetricsDBCard({ override }: { override?: DBOverride }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 @md/main:grid-cols-2">
           <div className="space-y-1.5">
             <Label>Host</Label>
             <Input value={f.host} onChange={set("host")} placeholder={info?.host || "127.0.0.1"} className="font-mono" />
@@ -92,7 +92,7 @@ export function MetricsDBCard({ override }: { override?: DBOverride }) {
             />
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 @md/main:grid-cols-3">
           <div className="space-y-1.5">
             <Label>Auth DB</Label>
             <Input value={f.authDb} onChange={set("authDb")} placeholder={info?.authDb || "auth"} className="font-mono" />
@@ -106,7 +106,7 @@ export function MetricsDBCard({ override }: { override?: DBOverride }) {
             <Input value={f.charDb} onChange={set("charDb")} placeholder={info?.charDb || "characters"} className="font-mono" />
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" onClick={save}>
             Save override
           </Button>

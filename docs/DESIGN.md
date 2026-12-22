@@ -91,6 +91,12 @@ active / disabled (+ loading where async):
 - App shell: collapsible icon/labeled nav rail (`--sidebar`), a slim terminal **system bar**
   header (core switcher · install path · DB/Auth/World status cluster), scrollable main.
 - Responsive behavior is structural (the rail collapses to icons), not fluid type.
+- Any window size must work, since tiling compositors (Hyprland, Sway) pick it for us. The rail
+  is icon-only at or below 1024px. Everything beside it responds to the main area through the
+  `main` container (`@3xl/main:`…), never to viewport breakpoints, because the rail's width varies.
+- Pages use `PageBody`, which scrolls once panes reach their min-height. Action buttons size to
+  their labels and never share fixed equal columns.
+- Service cards: pipeline of three (≥ 60rem) → full-width rows (≥ 32rem) → stacked cards.
 - Dashboard is a **cockpit**: a DB → Auth → World service-pipeline strip over a prominent
   console. Logs/Config are master-detail (list rail + terminal/editor pane). Spacing varies for
   rhythm: tight inside panels (`gap-2`/`gap-3`), looser between regions (`gap-4`/`p-5`).

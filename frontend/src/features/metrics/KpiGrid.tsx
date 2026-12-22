@@ -20,7 +20,7 @@ function Kpi({ icon: Icon, label, value, sub }: { icon: ElementType; label: stri
 
 export function KpiGrid({ o }: { o: metrics.Overview }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2.5 @xl/main:grid-cols-3 @5xl/main:grid-cols-4">
       <Kpi icon={Users} label="Accounts" value={formatCompact(o.accounts)} sub={`${formatCompact(o.activeAccounts)} active (30d)`} />
       <Kpi icon={Boxes} label="Characters" value={formatCompact(o.characters)} />
       <Kpi icon={Globe} label="Online now" value={o.onlineNow.toLocaleString()} />

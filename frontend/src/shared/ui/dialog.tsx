@@ -35,7 +35,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         className={cn(
-          "animate-dialog-in relative z-10 w-full max-w-lg rounded-lg border border-border-strong bg-card p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]",
+          "animate-dialog-in relative z-10 max-h-full w-full max-w-lg overflow-auto rounded-lg border border-border-strong bg-card p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]",
           className,
         )}
       >
@@ -84,7 +84,7 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={onClose} title={title}>
       {description && <div className="font-sans text-sm leading-relaxed text-muted-foreground">{description}</div>}
-      <div className="mt-5 flex justify-end gap-2">
+      <div className="mt-5 flex flex-wrap justify-end gap-2">
         <Button variant="ghost" onClick={onClose} disabled={loading}>
           {cancelLabel}
         </Button>

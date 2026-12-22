@@ -16,11 +16,12 @@ func main() {
 	app := NewApp()
 
 	err := wails.Run(&options.App{
-		Title:     "CoreForge",
-		Width:     1280,
-		Height:    820,
-		MinWidth:  1024,
-		MinHeight: 680,
+		Title:  "CoreForge",
+		Width:  1280,
+		Height: 820,
+		// Kept small: tiling compositors ignore the minimum and clip a window that insists on it.
+		MinWidth:  360,
+		MinHeight: 320,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},

@@ -2,6 +2,20 @@ import * as React from "react"
 import { Link } from "react-router-dom"
 import { ServerOff } from "lucide-react"
 import { Button } from "@/shared/ui/primitives"
+import { cn } from "@/shared/lib/utils"
+
+/**
+ * Page frame. Fills the main area, and scrolls when its content cannot shrink any
+ * further, so panes inside should set a usable min-height rather than min-h-0.
+ */
+export function PageBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn("flex h-full flex-col gap-3 overflow-auto p-3 @2xl/main:gap-4 @2xl/main:p-5", className)}
+      {...props}
+    />
+  )
+}
 
 export function PageHeader({
   title,
@@ -13,12 +27,12 @@ export function PageHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="min-w-0">
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <div className="min-w-0 grow basis-60">
         <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
         {description && <p className="mt-0.5 font-sans text-sm text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   )
 }
